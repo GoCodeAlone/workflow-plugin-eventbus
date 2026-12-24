@@ -45,3 +45,28 @@ Reference schema migrations live at `providers/pgchannel/internal/testutil/schem
 ## Legacy NATS helpers
 
 `DefaultBusConn`, `GetOrDialNATSConn`, `Register/Get/UnregisterNATSConn` are deprecated but functional. They issue runtime warnings via godoc-style `// Deprecated:` comments. New code should use `module.LookupRuntime(brokerRef)` instead. Helpers slated for removal in v1.0.0.
+
+## Typed publish configuration
+
+`step.eventbus.publish` now advertises the strict `PublishConfig` protobuf
+message rather than `google.protobuf.Empty`. Existing typed Go `PublishHandler`
+requests and nil/explicit Empty-config RPC handles retain their original
+`PublishRequest` input and `PublishResponse` output. Negotiating hosts use the
+new config and allowlisted `PublishInput` projection; an empty config still
+selects typed input mode with the same strict `PublishRequest` field types
+(including base64-encoded bytes). Configured mode ignores unrelated Current
+fields rather than attempting to decode them as publish arguments.
+
+Author publish routing directly in YAML: `config.broker_ref` must reference the
+broker module instance (not a stream name), alongside `subject`, `payload`,
+optional `headers` and `correlation_id`. Remove the legacy `stream_name` field
+from publish configs; it remains valid on consumer configuration only.
+Unknown publish config keys are rejected, not silently translated. Configured
+requests do not fill omitted fields from pipeline current data; set every
+required routing field explicitly. Text payloads remain literal bytes and
+structured payloads are JSON encoded. For exact large numbers, use JSON text.
+
+The negotiated contract is qualified with Workflow host v0.86.0 (actual
+plugin load and dispatch) and v0.91.0 (full Go/YAML broker tests); older
+host support is not asserted. Go clients using the existing PublishHandler
+or nil/Empty RPC creation retain the typed PublishRequest compatibility.

@@ -4,6 +4,7 @@ package workflow.plugin.eventbus.v1;
 option go_package = "github.com/GoCodeAlone/workflow-plugin-eventbus/gen;eventbusv1";
 
 import "google/protobuf/duration.proto";
+import "google/protobuf/struct.proto";
 
 // ─── enums ────────────────────────────────────────────────────────────────────
 
@@ -200,7 +201,31 @@ message ConsumerConfig {
 
 // ─── step inputs / outputs ────────────────────────────────────────────────────
 
-// PublishRequest is the input for step.eventbus.publish.
+// PublishConfig is the authored step config for step.eventbus.publish. A
+// non-empty config is a complete request: do not inherit routing or message
+// fields from pipeline Current. An empty config retains typed input mode.
+message PublishConfig {
+  optional string subject = 1;
+  // Text is sent as literal UTF-8 bytes; structured values are JSON encoded.
+  google.protobuf.Value payload = 2;
+  map<string, string> headers = 3;
+  optional string correlation_id = 4;
+  optional string broker_ref = 5;
+}
+
+// PublishInput is the negotiated pipeline Current projection. Only the known
+// publish fields are transported; authored configs do not consume them. Their
+// types are validated as PublishRequest only in input-only mode, avoiding a
+// failure from unrelated Current data when a complete config is supplied.
+message PublishInput {
+  google.protobuf.Value subject = 1;
+  google.protobuf.Value payload = 2;
+  google.protobuf.Value headers = 3;
+  google.protobuf.Value correlation_id = 4;
+  google.protobuf.Value broker_ref = 5;
+}
+
+// PublishRequest is the strict raw-byte input for direct typed callers.
 message PublishRequest {
   // subject is the NATS subject (or Kafka topic) to publish to.
   string subject = 1;

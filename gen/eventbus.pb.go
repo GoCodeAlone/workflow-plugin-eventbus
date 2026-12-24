@@ -10,6 +10,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -964,7 +965,167 @@ func (x *ConsumerConfig) GetBrokerRef() string {
 	return ""
 }
 
-// PublishRequest is the input for step.eventbus.publish.
+// PublishConfig is the authored step config for step.eventbus.publish. A
+// non-empty config is a complete request: do not inherit routing or message
+// fields from pipeline Current. An empty config retains typed input mode.
+type PublishConfig struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Subject *string                `protobuf:"bytes,1,opt,name=subject,proto3,oneof" json:"subject,omitempty"`
+	// Text is sent as literal UTF-8 bytes; structured values are JSON encoded.
+	Payload       *structpb.Value   `protobuf:"bytes,2,opt,name=payload,proto3" json:"payload,omitempty"`
+	Headers       map[string]string `protobuf:"bytes,3,rep,name=headers,proto3" json:"headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	CorrelationId *string           `protobuf:"bytes,4,opt,name=correlation_id,json=correlationId,proto3,oneof" json:"correlation_id,omitempty"`
+	BrokerRef     *string           `protobuf:"bytes,5,opt,name=broker_ref,json=brokerRef,proto3,oneof" json:"broker_ref,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PublishConfig) Reset() {
+	*x = PublishConfig{}
+	mi := &file_eventbus_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PublishConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PublishConfig) ProtoMessage() {}
+
+func (x *PublishConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_eventbus_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PublishConfig.ProtoReflect.Descriptor instead.
+func (*PublishConfig) Descriptor() ([]byte, []int) {
+	return file_eventbus_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *PublishConfig) GetSubject() string {
+	if x != nil && x.Subject != nil {
+		return *x.Subject
+	}
+	return ""
+}
+
+func (x *PublishConfig) GetPayload() *structpb.Value {
+	if x != nil {
+		return x.Payload
+	}
+	return nil
+}
+
+func (x *PublishConfig) GetHeaders() map[string]string {
+	if x != nil {
+		return x.Headers
+	}
+	return nil
+}
+
+func (x *PublishConfig) GetCorrelationId() string {
+	if x != nil && x.CorrelationId != nil {
+		return *x.CorrelationId
+	}
+	return ""
+}
+
+func (x *PublishConfig) GetBrokerRef() string {
+	if x != nil && x.BrokerRef != nil {
+		return *x.BrokerRef
+	}
+	return ""
+}
+
+// PublishInput is the negotiated pipeline Current projection. Only the known
+// publish fields are transported; authored configs do not consume them. Their
+// types are validated as PublishRequest only in input-only mode, avoiding a
+// failure from unrelated Current data when a complete config is supplied.
+type PublishInput struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Subject       *structpb.Value        `protobuf:"bytes,1,opt,name=subject,proto3" json:"subject,omitempty"`
+	Payload       *structpb.Value        `protobuf:"bytes,2,opt,name=payload,proto3" json:"payload,omitempty"`
+	Headers       *structpb.Value        `protobuf:"bytes,3,opt,name=headers,proto3" json:"headers,omitempty"`
+	CorrelationId *structpb.Value        `protobuf:"bytes,4,opt,name=correlation_id,json=correlationId,proto3" json:"correlation_id,omitempty"`
+	BrokerRef     *structpb.Value        `protobuf:"bytes,5,opt,name=broker_ref,json=brokerRef,proto3" json:"broker_ref,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PublishInput) Reset() {
+	*x = PublishInput{}
+	mi := &file_eventbus_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PublishInput) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PublishInput) ProtoMessage() {}
+
+func (x *PublishInput) ProtoReflect() protoreflect.Message {
+	mi := &file_eventbus_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PublishInput.ProtoReflect.Descriptor instead.
+func (*PublishInput) Descriptor() ([]byte, []int) {
+	return file_eventbus_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *PublishInput) GetSubject() *structpb.Value {
+	if x != nil {
+		return x.Subject
+	}
+	return nil
+}
+
+func (x *PublishInput) GetPayload() *structpb.Value {
+	if x != nil {
+		return x.Payload
+	}
+	return nil
+}
+
+func (x *PublishInput) GetHeaders() *structpb.Value {
+	if x != nil {
+		return x.Headers
+	}
+	return nil
+}
+
+func (x *PublishInput) GetCorrelationId() *structpb.Value {
+	if x != nil {
+		return x.CorrelationId
+	}
+	return nil
+}
+
+func (x *PublishInput) GetBrokerRef() *structpb.Value {
+	if x != nil {
+		return x.BrokerRef
+	}
+	return nil
+}
+
+// PublishRequest is the strict raw-byte input for direct typed callers.
 type PublishRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// subject is the NATS subject (or Kafka topic) to publish to.
@@ -985,7 +1146,7 @@ type PublishRequest struct {
 
 func (x *PublishRequest) Reset() {
 	*x = PublishRequest{}
-	mi := &file_eventbus_proto_msgTypes[7]
+	mi := &file_eventbus_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -997,7 +1158,7 @@ func (x *PublishRequest) String() string {
 func (*PublishRequest) ProtoMessage() {}
 
 func (x *PublishRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_eventbus_proto_msgTypes[7]
+	mi := &file_eventbus_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1010,7 +1171,7 @@ func (x *PublishRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishRequest.ProtoReflect.Descriptor instead.
 func (*PublishRequest) Descriptor() ([]byte, []int) {
-	return file_eventbus_proto_rawDescGZIP(), []int{7}
+	return file_eventbus_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *PublishRequest) GetSubject() string {
@@ -1061,7 +1222,7 @@ type PublishResponse struct {
 
 func (x *PublishResponse) Reset() {
 	*x = PublishResponse{}
-	mi := &file_eventbus_proto_msgTypes[8]
+	mi := &file_eventbus_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1073,7 +1234,7 @@ func (x *PublishResponse) String() string {
 func (*PublishResponse) ProtoMessage() {}
 
 func (x *PublishResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_eventbus_proto_msgTypes[8]
+	mi := &file_eventbus_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1086,7 +1247,7 @@ func (x *PublishResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishResponse.ProtoReflect.Descriptor instead.
 func (*PublishResponse) Descriptor() ([]byte, []int) {
-	return file_eventbus_proto_rawDescGZIP(), []int{8}
+	return file_eventbus_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *PublishResponse) GetSequence() string {
@@ -1122,7 +1283,7 @@ type ConsumeRequest struct {
 
 func (x *ConsumeRequest) Reset() {
 	*x = ConsumeRequest{}
-	mi := &file_eventbus_proto_msgTypes[9]
+	mi := &file_eventbus_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1134,7 +1295,7 @@ func (x *ConsumeRequest) String() string {
 func (*ConsumeRequest) ProtoMessage() {}
 
 func (x *ConsumeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_eventbus_proto_msgTypes[9]
+	mi := &file_eventbus_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1147,7 +1308,7 @@ func (x *ConsumeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConsumeRequest.ProtoReflect.Descriptor instead.
 func (*ConsumeRequest) Descriptor() ([]byte, []int) {
-	return file_eventbus_proto_rawDescGZIP(), []int{9}
+	return file_eventbus_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ConsumeRequest) GetConsumer() string {
@@ -1189,7 +1350,7 @@ type ConsumeResponse struct {
 
 func (x *ConsumeResponse) Reset() {
 	*x = ConsumeResponse{}
-	mi := &file_eventbus_proto_msgTypes[10]
+	mi := &file_eventbus_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1201,7 +1362,7 @@ func (x *ConsumeResponse) String() string {
 func (*ConsumeResponse) ProtoMessage() {}
 
 func (x *ConsumeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_eventbus_proto_msgTypes[10]
+	mi := &file_eventbus_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1214,7 +1375,7 @@ func (x *ConsumeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConsumeResponse.ProtoReflect.Descriptor instead.
 func (*ConsumeResponse) Descriptor() ([]byte, []int) {
-	return file_eventbus_proto_rawDescGZIP(), []int{10}
+	return file_eventbus_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ConsumeResponse) GetMessages() []*Message {
@@ -1245,7 +1406,7 @@ type Message struct {
 
 func (x *Message) Reset() {
 	*x = Message{}
-	mi := &file_eventbus_proto_msgTypes[11]
+	mi := &file_eventbus_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1257,7 +1418,7 @@ func (x *Message) String() string {
 func (*Message) ProtoMessage() {}
 
 func (x *Message) ProtoReflect() protoreflect.Message {
-	mi := &file_eventbus_proto_msgTypes[11]
+	mi := &file_eventbus_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1270,7 +1431,7 @@ func (x *Message) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Message.ProtoReflect.Descriptor instead.
 func (*Message) Descriptor() ([]byte, []int) {
-	return file_eventbus_proto_rawDescGZIP(), []int{11}
+	return file_eventbus_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *Message) GetSubject() string {
@@ -1330,7 +1491,7 @@ type AckRequest struct {
 
 func (x *AckRequest) Reset() {
 	*x = AckRequest{}
-	mi := &file_eventbus_proto_msgTypes[12]
+	mi := &file_eventbus_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1342,7 +1503,7 @@ func (x *AckRequest) String() string {
 func (*AckRequest) ProtoMessage() {}
 
 func (x *AckRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_eventbus_proto_msgTypes[12]
+	mi := &file_eventbus_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1355,7 +1516,7 @@ func (x *AckRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AckRequest.ProtoReflect.Descriptor instead.
 func (*AckRequest) Descriptor() ([]byte, []int) {
-	return file_eventbus_proto_rawDescGZIP(), []int{12}
+	return file_eventbus_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *AckRequest) GetAckToken() string {
@@ -1381,7 +1542,7 @@ type AckResponse struct {
 
 func (x *AckResponse) Reset() {
 	*x = AckResponse{}
-	mi := &file_eventbus_proto_msgTypes[13]
+	mi := &file_eventbus_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1393,7 +1554,7 @@ func (x *AckResponse) String() string {
 func (*AckResponse) ProtoMessage() {}
 
 func (x *AckResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_eventbus_proto_msgTypes[13]
+	mi := &file_eventbus_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1406,14 +1567,14 @@ func (x *AckResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AckResponse.ProtoReflect.Descriptor instead.
 func (*AckResponse) Descriptor() ([]byte, []int) {
-	return file_eventbus_proto_rawDescGZIP(), []int{13}
+	return file_eventbus_proto_rawDescGZIP(), []int{15}
 }
 
 var File_eventbus_proto protoreflect.FileDescriptor
 
 const file_eventbus_proto_rawDesc = "" +
 	"\n" +
-	"\x0eeventbus.proto\x12\x1bworkflow.plugin.eventbus.v1\x1a\x1egoogle/protobuf/duration.proto\"\x9c\x04\n" +
+	"\x0eeventbus.proto\x12\x1bworkflow.plugin.eventbus.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\"\x9c\x04\n" +
 	"\rClusterConfig\x12\x1a\n" +
 	"\bprovider\x18\x01 \x01(\tR\bprovider\x12#\n" +
 	"\rdeploy_target\x18\x02 \x01(\tR\fdeployTarget\x12\x18\n" +
@@ -1474,7 +1635,28 @@ const file_eventbus_proto_rawDesc = "" +
 	"\n" +
 	"broker_ref\x18\n" +
 	" \x01(\tR\tbrokerRefJ\x04\b\b\x10\tJ\x04\b\t\x10\n" +
-	"\"\x9a\x02\n" +
+	"\"\xed\x02\n" +
+	"\rPublishConfig\x12\x1d\n" +
+	"\asubject\x18\x01 \x01(\tH\x00R\asubject\x88\x01\x01\x120\n" +
+	"\apayload\x18\x02 \x01(\v2\x16.google.protobuf.ValueR\apayload\x12Q\n" +
+	"\aheaders\x18\x03 \x03(\v27.workflow.plugin.eventbus.v1.PublishConfig.HeadersEntryR\aheaders\x12*\n" +
+	"\x0ecorrelation_id\x18\x04 \x01(\tH\x01R\rcorrelationId\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"broker_ref\x18\x05 \x01(\tH\x02R\tbrokerRef\x88\x01\x01\x1a:\n" +
+	"\fHeadersEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\n" +
+	"\n" +
+	"\b_subjectB\x11\n" +
+	"\x0f_correlation_idB\r\n" +
+	"\v_broker_ref\"\x9a\x02\n" +
+	"\fPublishInput\x120\n" +
+	"\asubject\x18\x01 \x01(\v2\x16.google.protobuf.ValueR\asubject\x120\n" +
+	"\apayload\x18\x02 \x01(\v2\x16.google.protobuf.ValueR\apayload\x120\n" +
+	"\aheaders\x18\x03 \x01(\v2\x16.google.protobuf.ValueR\aheaders\x12=\n" +
+	"\x0ecorrelation_id\x18\x04 \x01(\v2\x16.google.protobuf.ValueR\rcorrelationId\x125\n" +
+	"\n" +
+	"broker_ref\x18\x05 \x01(\v2\x16.google.protobuf.ValueR\tbrokerRef\"\x9a\x02\n" +
 	"\x0ePublishRequest\x12\x18\n" +
 	"\asubject\x18\x01 \x01(\tR\asubject\x12\x18\n" +
 	"\apayload\x18\x02 \x01(\fR\apayload\x12R\n" +
@@ -1555,7 +1737,7 @@ func file_eventbus_proto_rawDescGZIP() []byte {
 }
 
 var file_eventbus_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_eventbus_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_eventbus_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_eventbus_proto_goTypes = []any{
 	(RetentionPolicy)(0),        // 0: workflow.plugin.eventbus.v1.RetentionPolicy
 	(DeliverPolicy)(0),          // 1: workflow.plugin.eventbus.v1.DeliverPolicy
@@ -1569,39 +1751,50 @@ var file_eventbus_proto_goTypes = []any{
 	(*ResourceLimits)(nil),      // 9: workflow.plugin.eventbus.v1.ResourceLimits
 	(*StreamConfig)(nil),        // 10: workflow.plugin.eventbus.v1.StreamConfig
 	(*ConsumerConfig)(nil),      // 11: workflow.plugin.eventbus.v1.ConsumerConfig
-	(*PublishRequest)(nil),      // 12: workflow.plugin.eventbus.v1.PublishRequest
-	(*PublishResponse)(nil),     // 13: workflow.plugin.eventbus.v1.PublishResponse
-	(*ConsumeRequest)(nil),      // 14: workflow.plugin.eventbus.v1.ConsumeRequest
-	(*ConsumeResponse)(nil),     // 15: workflow.plugin.eventbus.v1.ConsumeResponse
-	(*Message)(nil),             // 16: workflow.plugin.eventbus.v1.Message
-	(*AckRequest)(nil),          // 17: workflow.plugin.eventbus.v1.AckRequest
-	(*AckResponse)(nil),         // 18: workflow.plugin.eventbus.v1.AckResponse
-	nil,                         // 19: workflow.plugin.eventbus.v1.PublishRequest.HeadersEntry
-	nil,                         // 20: workflow.plugin.eventbus.v1.Message.HeadersEntry
-	(*durationpb.Duration)(nil), // 21: google.protobuf.Duration
+	(*PublishConfig)(nil),       // 12: workflow.plugin.eventbus.v1.PublishConfig
+	(*PublishInput)(nil),        // 13: workflow.plugin.eventbus.v1.PublishInput
+	(*PublishRequest)(nil),      // 14: workflow.plugin.eventbus.v1.PublishRequest
+	(*PublishResponse)(nil),     // 15: workflow.plugin.eventbus.v1.PublishResponse
+	(*ConsumeRequest)(nil),      // 16: workflow.plugin.eventbus.v1.ConsumeRequest
+	(*ConsumeResponse)(nil),     // 17: workflow.plugin.eventbus.v1.ConsumeResponse
+	(*Message)(nil),             // 18: workflow.plugin.eventbus.v1.Message
+	(*AckRequest)(nil),          // 19: workflow.plugin.eventbus.v1.AckRequest
+	(*AckResponse)(nil),         // 20: workflow.plugin.eventbus.v1.AckResponse
+	nil,                         // 21: workflow.plugin.eventbus.v1.PublishConfig.HeadersEntry
+	nil,                         // 22: workflow.plugin.eventbus.v1.PublishRequest.HeadersEntry
+	nil,                         // 23: workflow.plugin.eventbus.v1.Message.HeadersEntry
+	(*durationpb.Duration)(nil), // 24: google.protobuf.Duration
+	(*structpb.Value)(nil),      // 25: google.protobuf.Value
 }
 var file_eventbus_proto_depIdxs = []int32{
 	6,  // 0: workflow.plugin.eventbus.v1.ClusterConfig.jetstream:type_name -> workflow.plugin.eventbus.v1.JetStreamConfig
 	7,  // 1: workflow.plugin.eventbus.v1.ClusterConfig.kafka:type_name -> workflow.plugin.eventbus.v1.KafkaConfig
 	8,  // 2: workflow.plugin.eventbus.v1.ClusterConfig.kinesis:type_name -> workflow.plugin.eventbus.v1.KinesisConfig
 	9,  // 3: workflow.plugin.eventbus.v1.ClusterConfig.limits:type_name -> workflow.plugin.eventbus.v1.ResourceLimits
-	21, // 4: workflow.plugin.eventbus.v1.JetStreamConfig.max_age:type_name -> google.protobuf.Duration
+	24, // 4: workflow.plugin.eventbus.v1.JetStreamConfig.max_age:type_name -> google.protobuf.Duration
 	3,  // 5: workflow.plugin.eventbus.v1.KafkaConfig.security_protocol:type_name -> workflow.plugin.eventbus.v1.KafkaSecurityProtocol
 	4,  // 6: workflow.plugin.eventbus.v1.KafkaConfig.sasl_mechanism:type_name -> workflow.plugin.eventbus.v1.KafkaSaslMechanism
 	0,  // 7: workflow.plugin.eventbus.v1.StreamConfig.retention_policy:type_name -> workflow.plugin.eventbus.v1.RetentionPolicy
-	21, // 8: workflow.plugin.eventbus.v1.StreamConfig.max_age:type_name -> google.protobuf.Duration
-	21, // 9: workflow.plugin.eventbus.v1.StreamConfig.ack_wait:type_name -> google.protobuf.Duration
+	24, // 8: workflow.plugin.eventbus.v1.StreamConfig.max_age:type_name -> google.protobuf.Duration
+	24, // 9: workflow.plugin.eventbus.v1.StreamConfig.ack_wait:type_name -> google.protobuf.Duration
 	1,  // 10: workflow.plugin.eventbus.v1.ConsumerConfig.deliver_policy:type_name -> workflow.plugin.eventbus.v1.DeliverPolicy
 	2,  // 11: workflow.plugin.eventbus.v1.ConsumerConfig.ack_policy:type_name -> workflow.plugin.eventbus.v1.AckPolicy
-	19, // 12: workflow.plugin.eventbus.v1.PublishRequest.headers:type_name -> workflow.plugin.eventbus.v1.PublishRequest.HeadersEntry
-	21, // 13: workflow.plugin.eventbus.v1.ConsumeRequest.max_wait:type_name -> google.protobuf.Duration
-	16, // 14: workflow.plugin.eventbus.v1.ConsumeResponse.messages:type_name -> workflow.plugin.eventbus.v1.Message
-	20, // 15: workflow.plugin.eventbus.v1.Message.headers:type_name -> workflow.plugin.eventbus.v1.Message.HeadersEntry
-	16, // [16:16] is the sub-list for method output_type
-	16, // [16:16] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	25, // 12: workflow.plugin.eventbus.v1.PublishConfig.payload:type_name -> google.protobuf.Value
+	21, // 13: workflow.plugin.eventbus.v1.PublishConfig.headers:type_name -> workflow.plugin.eventbus.v1.PublishConfig.HeadersEntry
+	25, // 14: workflow.plugin.eventbus.v1.PublishInput.subject:type_name -> google.protobuf.Value
+	25, // 15: workflow.plugin.eventbus.v1.PublishInput.payload:type_name -> google.protobuf.Value
+	25, // 16: workflow.plugin.eventbus.v1.PublishInput.headers:type_name -> google.protobuf.Value
+	25, // 17: workflow.plugin.eventbus.v1.PublishInput.correlation_id:type_name -> google.protobuf.Value
+	25, // 18: workflow.plugin.eventbus.v1.PublishInput.broker_ref:type_name -> google.protobuf.Value
+	22, // 19: workflow.plugin.eventbus.v1.PublishRequest.headers:type_name -> workflow.plugin.eventbus.v1.PublishRequest.HeadersEntry
+	24, // 20: workflow.plugin.eventbus.v1.ConsumeRequest.max_wait:type_name -> google.protobuf.Duration
+	18, // 21: workflow.plugin.eventbus.v1.ConsumeResponse.messages:type_name -> workflow.plugin.eventbus.v1.Message
+	23, // 22: workflow.plugin.eventbus.v1.Message.headers:type_name -> workflow.plugin.eventbus.v1.Message.HeadersEntry
+	23, // [23:23] is the sub-list for method output_type
+	23, // [23:23] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_eventbus_proto_init() }
@@ -1609,13 +1802,14 @@ func file_eventbus_proto_init() {
 	if File_eventbus_proto != nil {
 		return
 	}
+	file_eventbus_proto_msgTypes[7].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_eventbus_proto_rawDesc), len(file_eventbus_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   16,
+			NumMessages:   19,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

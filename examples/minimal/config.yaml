@@ -21,5 +21,6 @@ pipelines:
             - name: publish
               type: step.eventbus.publish
               config:
+                broker_ref: my-events
                 subject: events.created
                 payload: '{{toJson .body}}'

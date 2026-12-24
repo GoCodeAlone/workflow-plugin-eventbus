@@ -72,7 +72,6 @@ func TestContractRegistry_StrictStepsDeclareConfigMessage(t *testing.T) {
 		t.Fatal("ContractRegistry returned nil")
 	}
 	emptyConfigSteps := map[string]bool{
-		"step.eventbus.publish": true,
 		"step.eventbus.consume": true,
 		"step.eventbus.ack":     true,
 	}
@@ -85,6 +84,9 @@ func TestContractRegistry_StrictStepsDeclareConfigMessage(t *testing.T) {
 		}
 		if c.ConfigMessage == "" {
 			t.Fatalf("strict step %q must declare config message so Workflow can encode TypedConfig", c.StepType)
+		}
+		if c.StepType == "step.eventbus.publish" && (c.ConfigMessage != "workflow.plugin.eventbus.v1.PublishConfig" || c.InputMessage != "workflow.plugin.eventbus.v1.PublishInput") {
+			t.Fatalf("publish config/input messages = %q/%q, want PublishConfig/PublishInput", c.ConfigMessage, c.InputMessage)
 		}
 		if emptyConfigSteps[c.StepType] && c.ConfigMessage != "google.protobuf.Empty" {
 			t.Fatalf("strict step %q config message = %q, want google.protobuf.Empty", c.StepType, c.ConfigMessage)

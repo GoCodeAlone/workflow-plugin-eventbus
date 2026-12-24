@@ -70,3 +70,25 @@ The negotiated contract is qualified with Workflow host v0.86.0 (actual
 plugin load and dispatch) and v0.91.0 (full Go/YAML broker tests); older
 host support is not asserted. Go clients using the existing PublishHandler
 or nil/Empty RPC creation retain the typed PublishRequest compatibility.
+
+
+## Workflow v0.93.0 dependency adoption
+
+This adoption changes the host Go dependency from v0.91.0 to v0.93.0
+without changing Eventbus module, step, trigger, protobuf, or provider
+configuration. Modular remains v1.13.7. The normal direct Go and authored
+YAML contracts, the gRPC plugin bridge, and the pgchannel migration schema
+do not require a code or configuration rewrite. The v0.86.0 minimum
+engine compatibility is retained.
+
+Workflow v0.92.0 updates SQLite to v1.64.0 (with matching libc v1.80.1);
+v0.93.0 adds authored OpenAPI response-contract tooling. Eventbus does not
+use Workflow's SQLite stores, SQL steps or legacy integration dispatcher
+for broker execution. Downstream applications that also use Workflow's
+SQLite stores should review the upstream
+[SQLite driver migration](https://github.com/GoCodeAlone/workflow/blob/v0.93.0/docs/migrations/2026-12-24-sqlite-driver-1.64.md)
+before rebuilding/deploying: newly effective shorthand DSN PRAGMAs and WAL
+sidecars may matter to their persisted databases. Keep the application
+dependency build-list consistent. When the new Eventbus release is published,
+advance the ordinary plugin release/version and checksum pin; the Eventbus
+schema and lock-file format do not change.

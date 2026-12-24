@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Adopt Workflow v0.93.0 and its selected SQLite v1.64.0 dependency floor
+  (matching libc v1.80.1); Modular v1.13.7 and Eventbus broker/runtime
+  interfaces are unchanged. See `MIGRATION.md` for downstream rebuild guidance.
+
 ### Added
 - Verified banner in README — plugin confirmed used in production at buymywishlist.
 - CONTRIBUTING.md with local dev instructions and PR checklist.

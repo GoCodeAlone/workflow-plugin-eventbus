@@ -87,9 +87,19 @@ steps:
   - name: publish
     type: step.eventbus.publish
     config:
+      broker_ref: my-events
       subject: events.created
       payload: '{{ toJson .input }}'
 ```
+
+A non-empty publish config is a complete authored request. The broker, subject,
+headers, correlation ID and payload are not inherited from the current pipeline
+data. String payloads are sent as literal UTF-8 bytes (including templated JSON
+text); YAML objects, arrays and other scalar values are encoded as JSON. Use
+text when exact JSON numeric precision or lexical representation is required.
+The `broker_ref` names the broker module, not a stream. Typed Go callers can
+continue to use `PublishHandler` and `PublishRequest` with raw bytes; an empty
+step config uses the typed input as before.
 
 ### Subscribe trigger
 

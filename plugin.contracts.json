@@ -23,8 +23,8 @@
             "kind": "step",
             "type": "step.eventbus.publish",
             "mode": "strict_proto",
-            "config": "google.protobuf.Empty",
-            "input": "workflow.plugin.eventbus.v1.PublishRequest",
+            "config": "workflow.plugin.eventbus.v1.PublishConfig",
+            "input": "workflow.plugin.eventbus.v1.PublishInput",
             "output": "workflow.plugin.eventbus.v1.PublishResponse"
         },
         {

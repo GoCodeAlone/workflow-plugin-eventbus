@@ -7,7 +7,7 @@
     "type": "external",
     "tier": "community",
     "private": false,
-    "minEngineVersion": "0.53.0",
+    "minEngineVersion": "0.86.0",
     "keywords": [
         "eventbus",
         "nats",

@@ -83,7 +83,7 @@ func (p *eventbusPlugin) CreateTypedModule(typeName, name string, config *anypb.
 
 // stepFactories is the ordered list of TypedStepProvider instances.
 var stepFactories = []sdk.TypedStepProvider{
-	steps.PublishFactory,
+	steps.ConfiguredPublishFactory,
 	steps.ConsumeFactory,
 	steps.AckFactory,
 }
@@ -261,8 +261,8 @@ func (p *eventbusPlugin) ContractRegistry() *pb.ContractRegistry {
 			{
 				Kind:          pb.ContractKind_CONTRACT_KIND_STEP,
 				StepType:      "step.eventbus.publish",
-				ConfigMessage: "google.protobuf.Empty",
-				InputMessage:  "workflow.plugin.eventbus.v1.PublishRequest",
+				ConfigMessage: "workflow.plugin.eventbus.v1.PublishConfig",
+				InputMessage:  "workflow.plugin.eventbus.v1.PublishInput",
 				OutputMessage: "workflow.plugin.eventbus.v1.PublishResponse",
 				Mode:          strict,
 			},

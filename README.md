@@ -19,6 +19,8 @@ A [workflow](https://github.com/GoCodeAlone/workflow) external plugin that provi
 
 For low-traffic deployments, the `pgchannel` provider eliminates the need for a NATS/Kafka broker by implementing pub/sub atop Postgres LISTEN/NOTIFY with a polling fallback for guaranteed delivery. Per-consumer advisory locks + a `eventbus_event_deliveries` tracking table enforce `max_deliver` semantics.
 
+The pgchannel provider uses pgx v5.14.1, whose upstream supported PostgreSQL floor is 15. CI runs the existing PostgreSQL 16 integration fixture; this does not claim every newer server version is qualified here. PostgreSQL URI query options follow libpq percent-decoding: a literal `+` stays a plus, and use `%20` for a space. Existing user-supplied TLS mode options remain in force.
+
 Tradeoffs: higher latency, lower throughput than NATS. When traffic justifies a real broker, swap `provider: pgchannel` → `provider: nats`; pipeline call sites (`step.eventbus.publish` / `step.eventbus.consume` / `step.eventbus.ack` / `trigger.eventbus.subscribe`) remain unchanged.
 
 Reference schema migrations live at `providers/pgchannel/internal/testutil/schema.sql`. Consumer projects ship these directly in their own migration pipeline — the plugin does NOT embed them.
